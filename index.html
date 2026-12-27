@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#050912">
+<title>XYLEM-NET 3.0 | Master Urban Water Intelligence & Digital Twin</title>
+<style>
+  :root {
+    --bg: #050912; --card: #0d1526; --border: #1b2a4a;
+    --cyan: #00f0ff; --green: #00e676; --amber: #ffab00; --red: #ff1744; --purple: #b388ff;
+    --text: #e2e8f0; --muted: #8899b5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 1200px; margin: 0 auto; }
+
+  /* Header & Hardware Bar */
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
+  .brand h1 { font-size: 1.3rem; color: var(--cyan); letter-spacing: 0.6px; }
+  .brand p { font-size: 0.76rem; color: var(--muted); }
+  .hw-controls { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--cyan); background: rgba(0,240,255,0.1); color: var(--cyan); font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: 0.2s; }
+  .btn:hover { background: rgba(0,240,255,0.22); }
+  .btn.active { background: var(--green); color: #04100a; border-color: var(--green); }
+  .btn.danger { border-color: var(--red); background: rgba(255,23,68,0.14); color: var(--red); }
+  .btn.warn { border-color: var(--amber); background: rgba(255,171,0,0.14); color: var(--amber); }
+
+  /* Main 2-Column Responsive Layout */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .card-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 9px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .badge { padding: 2px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; background: #14223d; color: var(--cyan); }
+
+  /* Status Banner */
+  .hero-status { padding: 13px; border-radius: 10px; background: #080e1c; border: 1px solid var(--green); text-align: center; margin-bottom: 10px; transition: 0.3s; }
+  .hero-status.amber { border-color: var(--amber); box-shadow: 0 0 18px rgba(255,171,0,0.2); }
+  .hero-status.red { border-color: var(--red); box-shadow: 0 0 24px rgba(255,23,68,0.35); }
+  .hero-title { font-size: 1.3rem; font-weight: 800; color: var(--green); }
+  .hero-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+  /* 3-Node Swarm Consensus */
+  .swarm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+  .node-box { background: #080e1c; border: 1px solid var(--border); border-radius: 8px; padding: 7px; text-align: center; }
+  .node-box.vote-alert { border-color: var(--red); background: rgba(255,23,68,0.14); }
+  .node-val { font-size: 1.02rem; font-weight: 800; color: var(--cyan); }
+  .node-lbl { font-size: 0.66rem; color: var(--muted); }
+
+  /* Canvases & Video */
+  canvas, video { width: 100%; border-radius: 8px; background: #04070e; border: 1px solid var(--border); display: block; margin-top: 6px; }
+  .cam-wrap { position: relative; }
+  .cam-overlay { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; font-size: 0.7rem; background: rgba(5,9,18,0.8); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); }
+
+  /* AR X-Ray Viewport */
+  .ar-wrap { position: relative; width: 100%; height: 150px; background: #04070e; border-radius: 8px; overflow: hidden; border: 1px solid var(--cyan); margin-top: 6px; }
+  #arVideo { width: 100%; height: 100%; object-fit: cover; margin: 0; border: none; }
+  #arOverlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; background: transparent; border: none; margin: 0; }
+
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .stat { background: #080e1c; padding: 7px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+  .stat b { display: block; font-size: 0.95rem; color: var(--cyan); }
+  .stat span { font-size: 0.66rem; color: var(--muted); }
+  .info-strip { background: #080e1c; border-left: 3px solid var(--cyan); padding: 8px; border-radius: 6px; font-size: 0.78rem; margin-top: 8px; line-height: 1.35; }
+  .log-box { background: #04070e; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 0.73rem; color: var(--green); height: 92px; overflow-y: auto; line-height: 1.35; margin-top: 8px; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); margin-top: 4px; }
+
+  /* QR Ticket Modal */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,5,12,0.85); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+  .modal-bg.open { display: flex; }
+  .modal-card { background: var(--card); border: 1px solid var(--cyan); border-radius: 14px; padding: 18px; max-width: 360px; width: 100%; text-align: center; }
+  .modal-card h3 { color: var(--cyan); margin-bottom: 6px; font-size: 1.05rem; }
+  .qr-frame { background: white; padding: 10px; border-radius: 10px; display: inline-block; margin: 10px 0; }
+  .ticket-text { font-family: monospace; font-size: 0.75rem; color: var(--text); background: #060b16; padding: 8px; border-radius: 8px; text-align: left; border: 1px solid var(--border); margin-bottom: 10px; white-space: pre-line; }
+</style>
+</head>
+<body>
+
+<!-- TOP MASTER CONTROL BAR -->
+<div class="topbar">
+  <div class="brand">
+    <h1>🧬 XYLEM-NET 3.0 — Master Hydro-Acoustic & Bio-Grid Digital Twin</h1>
+    <p>All 15 Autonomous Upgrades + FFT Spectrogram + Active Sonar + AR X-Ray • Bengaluru SDG 6</p>
+  </div>
+  <div class="hw-controls">
+    <button id="btnSerial" class="btn" onclick="connectArduino()">🔌 1. Connect Arduino USB</button>
+    <button id="btnMic" class="btn" onclick="toggleAudio()">🎙️ 2. Start Acoustic FFT</button>
+    <button id="btnCam" class="btn" onclick="toggleWebcam()">📷 3. Vision Poison Guard</button>
+    <button id="btnAR" class="btn" onclick="toggleARCamera()">🥽 4. AR Wall X-Ray</button>
+    <button class="btn warn" onclick="sendArduino('M')">🆘 Hydro-Morse SOS</button>
+    <button class="btn" onclick="resetAll()">🔄 Reset Grid</button>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- CARD 1: 3-NODE SWARM CONSENSUS, BIO-CLOT X-RAY & PIPE FINGERPRINTING -->
+  <div class="card">
+    <div class="card-hdr">
+      <span>1. Bio-Clot X-Ray & 3-Node Swarm Consensus</span>
+      <span id="noiseFloorBadge" class="badge">Auto-Zero Floor: 18</span>
+    </div>
+
+    <div id="heroBanner" class="hero-status">
+      <div id="heroTitle" class="hero-title">🟢 XYLEM GRID HEALTHY</div>
+      <div id="heroSub" class="hero-sub">2-of-3 Swarm Voting Armed • Auto-Zero Hall Noise Shield Active</div>
+    </div>
+
+    <div class="swarm-row">
+      <div id="nodeLBox" class="node-box">
+        <div id="nodeLVal" class="node-val">0</div>
+        <div class="node-lbl">Node 1: Left Piezo (A0)</div>
+      </div>
+      <div id="nodeRBox" class="node-box">
+        <div id="nodeRVal" class="node-val">0</div>
+        <div class="node-lbl">Node 2: Right Piezo (A1)</div>
+      </div>
+      <div id="nodeVBox" class="node-box">
+        <div id="nodeVVal" class="node-val">CLEAR</div>
+        <div class="node-lbl">Node 3: Mic + Vision AI</div>
+      </div>
+    </div>
+
+    <canvas id="xrayCanvas" width="460" height="125"></canvas>
+
+    <div class="pill-row">
+      <button class="btn active" id="pipePVC" onclick="setPipeType('PVC')">PVC / Aquatic</button>
+      <button class="btn" id="pipeMetal" onclick="setPipeType('METAL')">Metal / GI</button>
+      <button class="btn" id="pipeWall" onclick="setPipeType('WALL')">Wall-Embedded</button>
+      <button class="btn danger" onclick="simulateBurstDemo()">⚡ Demo Rupture</button>
+    </div>
+  </div>
+
+  <!-- CARD 2: LIVE FFT SPECTRUM, WATERFALL, 2-POINT TRIANGULATION & 18.5kHz SONAR -->
+  <div class="card">
+    <div class="card-hdr">
+      <span>2. Live FFT Waterfall, 2-Point Pinpoint & Active Sonar</span>
+      <span id="freqBandBadge" class="badge">600–1800 Hz</span>
+    </div>
+
+    <canvas id="fftCanvas" width="460" height="82"></canvas>
+    <canvas id="waterfallCanvas" width="460" height="75"></canvas>
+
+    <div class="pill-row">
+      <button class="btn" onclick="recordManualPoint('A')">📍 Capture Pt A (<span id="ptAVal">--</span>)</button>
+      <button class="btn" onclick="recordManualPoint('B')">📍 Capture Pt B (<span id="ptBVal">--</span>)</button>
+      <button class="btn warn" onclick="runSonarPulse()">📡 18.5 kHz Sonar</button>
+    </div>
+    <div id="sonarTriBox" class="info-strip">
+      <b>Triangulation & Sonar Ready:</b> Capture Pt A & Pt B (50 cm apart) to locate hidden leaks, or emit an 18.5 kHz sonar pulse to check pipe wall integrity.
+    </div>
+  </div>
+
+  <!-- CARD 3: OPTICAL POISON GUARD, BUBBLE SPEEDOMETER & PRE-BURST HEARTBEAT -->
+  <div class="card">
+    <div class="card-hdr">
+      <span>3. Optical Poison Guard, Flow AI & Heartbeat</span>
+      <span id="heartbeatBadge" class="badge">Pulse: 60 BPM (Normal)</span>
+    </div>
+
+    <div class="cam-wrap">
+      <video id="webcam" autoplay playsinline muted height="145"></video>
